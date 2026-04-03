@@ -17,6 +17,71 @@ CATEGORY_WEIGHTS = {
     "Other":           0.1
 }
 
+billing_templates = [
+    "invoice shows incorrect amount",
+    "charged incorrectly on my account",
+    "money deducted twice",
+    "billing discrepancy on statement",
+    "unexpected charge applied",
+    "payment failed during checkout",
+    "refund not received yet",
+    "subscription renewed without notice",
+    "overcharged on current plan",
+    "duplicate transaction on invoice"
+]
+
+technical_templates = [
+    "application crashes on startup",
+    "getting 500 internal server error",
+    "system is completely down",
+    "feature is broken and unusable",
+    "page not loading at all",
+    "service outage affecting all users",
+    "timeout error on every request",
+    "software bug blocking core workflow",
+    "login page throws exception",
+    "api returning unexpected errors"
+]
+
+account_templates = [
+    "cannot login to my account",
+    "password reset not working",
+    "account locked after failed attempts",
+    "two factor authentication failing",
+    "email address update not saving",
+    "username not recognized at login",
+    "access denied despite correct credentials",
+    "profile changes not reflecting",
+    "session expires immediately after login",
+    "account suspended without notification"
+]
+
+feature_templates = [
+    "please add export to csv",
+    "requesting dark mode option",
+    "would like advanced filtering capability",
+    "bulk action feature is missing",
+    "dashboard customization not available",
+    "integration with slack requested",
+    "notification preferences need more options",
+    "mobile app missing key features",
+    "reporting module needs improvement",
+    "api documentation is incomplete"
+]
+
+security_templates = [
+    "account was hacked",
+    "unauthorized login detected",
+    "phishing email received from domain",
+    "suspicious activity on my account",
+    "credentials stolen in breach",
+    "someone else accessing my account",
+    "fraud transaction not made by me",
+    "security vulnerability found in system",
+    "data exposed without authorization",
+    "ransomware attack on company files"
+]
+
 
 class TicketClassifier:
     def __init__(self, config_path: str | None = None):
@@ -36,126 +101,11 @@ class TicketClassifier:
         self.categories = self.config['categories']
         
         self.category_templates = {
-            "Billing": [
-                "invoice",
-                "charge",
-                "charges",
-                "payment",
-                "refund",
-                "subscription",
-                "billing",
-                "price",
-                "cost",
-                "fee",
-                "overcharged",
-                "billing error",
-                "charged",
-                "payment failed",
-                "billing dispute",
-                "chargeback",
-                "transaction",
-                "money deducted",
-                "amount",
-                "duplicate",
-                "repeated",
-                "multiple transactions",
-                "financial",
-                "reconciliation",
-                "billing amount",
-                "bill",
-                "extra charge",
-                "wrong charge",
-                "applied",
-                "billing cycle",
-                "invoice amount",
-                "charge discrepancy",
-                "billing discrepancy",
-                "multiple charges",
-                "plan",
-                "charges applied",
-                "subscribed",
-                "not align",
-                "account charge",
-                "account billing",
-                "charged twice",
-                "financial reconciliation",
-                "applied to our account",
-                "account across",
-                "account across multiple",
-                "charges applied to our account",
-                "duplicate charges applied",
-                "repeated duplicate charges"
-            ],
-            "Technical": [
-                "app not loading",
-                "software bug",
-                "system crash",
-                "server down",
-                "server outage",
-                "slow performance",
-                "error code",
-                "broken feature",
-                "technical issue",
-                "app crash",
-                "service not working",
-                "application freezes",
-                "software not responding",
-                "system error",
-                "program not working",
-                "not functional",
-                "non functional",
-                "users affected",
-                "non functional",
-                "frequent crashes",
-                "crashes",
-                "crashing",
-                "latency",
-                "slow"
-            ],
-            "Account": [
-                "login",
-                "login problem",
-                "password reset",
-                "cannot login",
-                "cannot sign in",
-                "username",
-                "email",
-                "two factor",
-                "authentication",
-                "sign in",
-                "account recovery",
-                "profile",
-                "access denied",
-                "login failed",
-                "locked out",
-                "forgot password",
-                "authentication failed",
-                "access"
-            ],
-            "Feature Request": [
-                "new feature",
-                "feature request",
-                "add feature",
-                "add functionality",
-                "feature suggestion",
-                "feature improvement",
-                "enhancement",
-                "would be great",
-                "new capability",
-                "request feature"
-            ],
-            "Security": [
-                "account hacked",
-                "security breach",
-                "suspicious activity",
-                "phishing",
-                "unauthorized access",
-                "account stolen",
-                "compromised account",
-                "vulnerability",
-                "data breach",
-                "fraudulent activity"
-            ]
+            "Billing": billing_templates,
+            "Technical": technical_templates,
+            "Account": account_templates,
+            "Feature Request": feature_templates,
+            "Security": security_templates
         }
         
         # FIX 4A - Replace urgency templates
@@ -233,7 +183,7 @@ class TicketClassifier:
     def _build_vectorizer(self):
         self.vectorizer = TfidfVectorizer(
             ngram_range=(1, 2),
-            stop_words=None,  # FIX 1 correction - don't remove important words like "account"
+            stop_words=None,
             min_df=1,
             lowercase=True,
             sublinear_tf=True
@@ -267,9 +217,9 @@ class TicketClassifier:
         # Add Other category with 0 score
         category_scores["Other"] = 0.0
         
-        # FIX 8 - "Other" classification threshold (two-condition check)
+        # FIX 8 - "Other" classification threshold (two-condition check, lower for averaged scores)
         sorted_scores = sorted(category_scores.values(), reverse=True)
-        if sorted_scores[0] < 0.25 or (sorted_scores[0] - sorted_scores[1] < 0.05):
+        if sorted_scores[0] < 0.04 or (sorted_scores[0] - sorted_scores[1] < 0.01):
             return "Other", 0.0
         
         best_category = max(category_scores, key=category_scores.get)
