@@ -395,7 +395,7 @@
         
         async function loadTickets() {
             try {
-                const response = await fetch(`${API_URL}/tickets?limit=100&offset=0`);
+                const response = await fetch(`${API_URL}/tickets?limit=1000&offset=0`);
                 const data = await response.json();
                 displayTickets(data.tickets);
             } catch (err) {
