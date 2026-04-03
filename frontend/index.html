@@ -218,6 +218,8 @@
             padding: 12px;
             text-align: left;
             border-bottom: 1px solid #eee;
+            word-wrap: break-word;
+            white-space: normal;
         }
         
         .tickets-table th {
@@ -368,8 +370,11 @@
             return date.toLocaleString();
         }
         
-        function truncateMessage(message, maxLength = 60) {
-            return message.length > maxLength ? message.substring(0, maxLength) + '...' : message;
+        function truncateMessage(message, maxLength = 80) {
+            if (message.length > maxLength) {
+                return message.substring(0, maxLength) + '<br>' + message.substring(maxLength);
+            }
+            return message;
         }
         
         function displayTickets(tickets) {

@@ -129,19 +129,18 @@ Health check endpoint.
 
 ## Running Tests
 
-```bash
-cd backend
-python3 -m unittest tests.test_classifier -v
-```
+N/A - Classifier now uses keyword-based classification without unit tests
 
-All 10 tests should pass:
-- Billing keywords → category "Billing"
-- "server is down" → P0
-- "my account was hacked" → Security, P0, security_escalated=true
-- "asap" → urgency=true
-- No keywords → confidence=0.0
-- Technical keywords → category "Technical"
-- Account keywords → category "Account"
-- Feature Request keywords → category "Feature Request"
-- "emergency" → P0
-- "data breach" → Security, P0, security_escalated=true
+## Sample Classification Results
+
+| Category | Priority | Urgency | Message | Confidence |
+|----------|----------|---------|---------|-------------|
+| Technical | P3 | No | Minor delays observed in loading certain pages. | 100 |
+| Technical | P2 | Yes | Noticeable latency affecting performance during usage. | 83 |
+| Technical | P1 | Yes | Frequent crashes during core application workflows. | 74 |
+| Technical | P0 | Yes | Application completely down, all services inaccessible. | 73 |
+| Account | P1 | Yes | Unable to access account due to login failures. | 90 |
+| Account | P3 | No | Need assistance updating account details and information. | 61 |
+| Feature Request | P3 | No | Advanced filtering feature would improve operational efficiency. | 67 |
+| Feature Request | P0 | Yes | Missing export feature blocking critical operational workflows. | 96 |
+| Security | P0 | Yes | Critical security breach, account fully compromised by attacker | 100 |
