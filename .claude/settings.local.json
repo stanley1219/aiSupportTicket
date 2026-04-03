@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm show:*)",
+      "Bash(python3 -c \"import sys,json; v=json.load\\(sys.stdin\\); print\\('\\\\n'.join\\(v[-10:]\\)\\)\")",
+      "Bash(npx tsc:*)",
+      "Bash(ls /Users/lakshaysolanki/Codish/aiSupportTicket/backend/*.json /Users/lakshaysolanki/Codish/aiSupportTicket/backend/*.js /Users/lakshaysolanki/Codish/aiSupportTicket/backend/tsconfig.json)"
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+- [Backend Scaffold](project_backend_scaffold.md) — better-sqlite3 must be ^12.x on Node 24; @types/better-sqlite3 is ^7.x; tsc clean after install

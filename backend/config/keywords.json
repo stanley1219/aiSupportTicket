@@ -1,0 +1,25 @@
+{
+  "categories": {
+    "Billing": ["invoice", "charge", "payment", "refund", "billing", "subscription", "price", "cost", "fee", "overcharged"],
+    "Technical": ["bug", "error", "crash", "broken", "not working", "down", "outage", "slow", "timeout", "500", "exception", "fail"],
+    "Account": ["login", "password", "reset", "locked", "access", "sign in", "username", "email", "profile", "2fa", "two-factor"],
+    "Feature Request": ["feature", "request", "suggestion", "add", "would be great", "wish", "enhance", "improve", "roadmap"],
+    "Security": ["hack", "breach", "unauthorized", "phishing", "suspicious", "compromised", "vulnerability", "exploit", "stolen", "fraud"]
+  },
+  "priority_signals": {
+    "critical": {
+      "weight": 3,
+      "keywords": ["down", "outage", "breach", "hack", "compromised", "stolen", "critical", "emergency"]
+    },
+    "high": {
+      "weight": 2,
+      "keywords": ["broken", "crash", "error", "unauthorized", "cannot access", "locked"]
+    },
+    "medium": {
+      "weight": 1,
+      "keywords": ["urgent", "asap", "immediately", "right away", "please help", "as soon as"]
+    }
+  },
+  "urgency_keywords": ["urgent", "asap", "immediately", "emergency", "right now", "as soon as possible", "critical", "right away"],
+  "security_escalation_triggers": ["hack", "breach", "compromised", "stolen", "unauthorized"]
+}

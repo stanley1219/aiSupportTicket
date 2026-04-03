@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Support Ticket Triage</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .submit-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            resize: vertical;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #4a90d9;
+        }
+        
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        .submit-btn {
+            background: #4a90d9;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .submit-btn:hover:not(:disabled) {
+            background: #3a7bc8;
+        }
+        
+        .error-banner {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .result-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .result-panel.visible {
+            display: block;
+        }
+        
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge.billing { background: #e3f2fd; color: #1976d2; }
+        .badge.technical { background: #fff3e0; color: #f57c00; }
+        .badge.account { background: #f3e5f5; color: #7b1fa2; }
+        .badge.feature-request { background: #e8f5e9; color: #388e3c; }
+        .badge.security { background: #ffebee; color: #d32f2f; }
+        .badge.other { background: #f5f5f5; color: #666; }
+        
+        .badge.p0 { background: #ffebee; color: #d32f2f; }
+        .badge.p1 { background: #fff3e0; color: #f57c00; }
+        .badge.p2 { background: #fffde7; color: #f9a825; }
+        .badge.p3 { background: #e8f5e9; color: #388e3c; }
+        
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .detail-item {
+            padding: 10px;
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+        
+        .detail-value {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .keywords-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        
+        .keyword-chip {
+            background: #f0f0f0;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+        
+        .confidence-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: #4a90d9;
+            transition: width 0.3s;
+        }
+        
+        .security-banner {
+            background: #ffebee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: 600;
+        }
+        
+        .security-banner.visible {
+            display: block;
+        }
+        
+        .tickets-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .tickets-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        .tickets-table th,
+        .tickets-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tickets-table th {
+            font-weight: 600;
+            color: #555;
+            background: #f9f9f9;
+        }
+        
+        .tickets-table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+        
+        .urgency-yes { color: #d32f2f; font-weight: 600; }
+        .urgency-no { color: #888; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Support Ticket Triage</h1>
+        
+        <div class="submit-section">
+            <div class="error-banner" id="errorBanner"></div>
+            <div class="form-group">
+                <label for="message">Ticket Message</label>
+                <textarea id="message" placeholder="Enter your support ticket message..." maxlength="5000"></textarea>
+                <div class="char-count"><span id="charCount">0</span> / 5000</div>
+            </div>
+            <button class="submit-btn" id="submitBtn">Analyze & Submit</button>
+        </div>
+        
+        <div class="result-panel" id="resultPanel">
+            <div class="security-banner" id="securityBanner">⚠️ Security Incident Escalated</div>
+            <div class="result-header">
+                <span class="badge" id="categoryBadge"></span>
+                <span class="badge" id="priorityBadge"></span>
+            </div>
+            <div class="result-details">
+                <div class="detail-item">
+                    <div class="detail-label">Urgency</div>
+                    <div class="detail-value" id="urgencyValue"></div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Confidence</div>
+                    <div class="detail-value" id="confidenceValue"></div>
+                    <div class="confidence-bar"><div class="confidence-fill" id="confidenceBar"></div></div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Keywords</div>
+                    <div class="keywords-list" id="keywordsList"></div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Message</div>
+                    <div class="detail-value" id="messageValue" style="font-size: 12px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tickets-section">
+            <h2 style="margin-bottom: 15px; font-size: 18px;">Previous Tickets</h2>
+            <table class="tickets-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Time</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Urgency</th>
+                        <th>Message</th>
+                        <th>Confidence</th>
+                    </tr>
+                </thead>
+                <tbody id="ticketsTableBody">
+                </tbody>
+            </table>
+            <div class="empty-state" id="emptyState">No tickets yet</div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8000';
+        
+        const messageInput = document.getElementById('message');
+        const charCount = document.getElementById('charCount');
+        const submitBtn = document.getElementById('submitBtn');
+        const errorBanner = document.getElementById('errorBanner');
+        const resultPanel = document.getElementById('resultPanel');
+        const securityBanner = document.getElementById('securityBanner');
+        const categoryBadge = document.getElementById('categoryBadge');
+        const priorityBadge = document.getElementById('priorityBadge');
+        const urgencyValue = document.getElementById('urgencyValue');
+        const confidenceValue = document.getElementById('confidenceValue');
+        const confidenceBar = document.getElementById('confidenceBar');
+        const keywordsList = document.getElementById('keywordsList');
+        const messageValue = document.getElementById('messageValue');
+        const ticketsTableBody = document.getElementById('ticketsTableBody');
+        const emptyState = document.getElementById('emptyState');
+        
+        messageInput.addEventListener('input', () => {
+            charCount.textContent = messageInput.value.length;
+        });
+        
+        function showError(message) {
+            errorBanner.textContent = message;
+            errorBanner.style.display = 'block';
+        }
+        
+        function hideError() {
+            errorBanner.style.display = 'none';
+        }
+        
+        function displayResult(ticket) {
+            resultPanel.classList.add('visible');
+            
+            categoryBadge.textContent = ticket.category;
+            categoryBadge.className = 'badge ' + ticket.category.toLowerCase().replace(' ', '-');
+            
+            priorityBadge.textContent = ticket.priority;
+            priorityBadge.className = 'badge ' + ticket.priority.toLowerCase();
+            
+            urgencyValue.textContent = ticket.urgency ? 'Yes' : 'No';
+            urgencyValue.className = 'detail-value ' + (ticket.urgency ? 'urgency-yes' : 'urgency-no');
+            
+            const confidencePercent = Math.round(ticket.confidence * 100);
+            confidenceValue.textContent = confidencePercent + '%';
+            confidenceBar.style.width = confidencePercent + '%';
+            
+            keywordsList.innerHTML = ticket.keywords.length > 0 
+                ? ticket.keywords.map(k => `<span class="keyword-chip">${k}</span>`).join('')
+                : '<span style="color:#888">No keywords matched</span>';
+            
+            messageValue.textContent = ticket.message;
+            
+            if (ticket.security_escalated) {
+                securityBanner.classList.add('visible');
+            } else {
+                securityBanner.classList.remove('visible');
+            }
+        }
+        
+        function formatTime(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleString();
+        }
+        
+        function truncateMessage(message, maxLength = 60) {
+            return message.length > maxLength ? message.substring(0, maxLength) + '...' : message;
+        }
+        
+        function displayTickets(tickets) {
+            if (tickets.length === 0) {
+                ticketsTableBody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            ticketsTableBody.innerHTML = tickets.map(ticket => `
+                <tr>
+                    <td>${ticket.id}</td>
+                    <td>${formatTime(ticket.created_at)}</td>
+                    <td><span class="badge ${ticket.category.toLowerCase().replace(' ', '-')}">${ticket.category}</span></td>
+                    <td><span class="badge ${ticket.priority.toLowerCase()}">${ticket.priority}</span></td>
+                    <td class="${ticket.urgency ? 'urgency-yes' : 'urgency-no'}">${ticket.urgency ? 'Yes' : 'No'}</td>
+                    <td>${truncateMessage(ticket.message)}</td>
+                    <td>${Math.round(ticket.confidence * 100)}%</td>
+                </tr>
+            `).join('');
+        }
+        
+        async function loadTickets() {
+            try {
+                const response = await fetch(`${API_URL}/tickets`);
+                const data = await response.json();
+                displayTickets(data.tickets);
+            } catch (err) {
+                console.error('Failed to load tickets:', err);
+            }
+        }
+        
+        async function submitTicket() {
+            const message = messageInput.value.trim();
+            
+            if (!message) {
+                showError('Please enter a message');
+                return;
+            }
+            
+            hideError();
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Analyzing...';
+            
+            try {
+                const response = await fetch(`${API_URL}/tickets/analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to analyze ticket');
+                }
+                
+                const ticket = await response.json();
+                displayResult(ticket);
+                loadTickets();
+                messageInput.value = '';
+                charCount.textContent = '0';
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Analyze & Submit';
+            }
+        }
+        
+        submitBtn.addEventListener('click', submitTicket);
+        
+        loadTickets();
+    </script>
+</body>
+</html>
